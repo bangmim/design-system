@@ -117,7 +117,7 @@ Card에는 저장·분석·네비게이션 같은 도메인 동작을 넣지 않
 
 현재 상태:
 
-- `0.1.0`에서는 tokens와 core의 버전이 같고, `design-core`는 정확히 같은 버전(`0.1.0`)의 `design-tokens`를 dependency로 사용한다.
+- `0.1.1`에서는 tokens와 core의 버전이 같고, `design-core`는 정확히 같은 버전(`0.1.1`)의 `design-tokens`를 dependency로 사용한다.
 
 미확정 정책 후보 (확정되기 전까지 공개 계약이 아니다):
 

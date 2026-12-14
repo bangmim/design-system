@@ -1,11 +1,11 @@
 {
   "name": "@bangmim/design-core",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "license": "MIT",
   "type": "module",
   "publishConfig": {
-    "registry": "https://npm.pkg.github.com",
-    "access": "restricted"
+    "registry": "https://registry.npmjs.org/",
+    "access": "public"
   },
   "repository": {
     "type": "git",
@@ -31,7 +31,7 @@
     "react-native": ">=0.86.0 <0.87"
   },
   "dependencies": {
-    "@bangmim/design-tokens": "0.1.0"
+    "@bangmim/design-tokens": "0.1.1"
   }
 }
 
