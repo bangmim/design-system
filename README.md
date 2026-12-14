@@ -91,3 +91,6 @@ npm run pack:packages
 - 주의: `npm audit --omit=dev`는 Expo SDK 57 의존성 트리의 High 3건·Moderate 3건을 보고하며, Expo major 변경을 포함한 강제 수정은 보류 중입니다.
 - 이번 단계부터는 실제 Android/iOS 기기를 사용하지 않으며, Web export와 정적 검증만 수행합니다.
 
+## 라이선스
+
+[MIT](./LICENSE)

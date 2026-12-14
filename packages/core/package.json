@@ -1,6 +1,7 @@
 {
   "name": "@bangmim/design-core",
   "version": "0.1.0",
+  "license": "MIT",
   "type": "module",
   "publishConfig": {
     "registry": "https://npm.pkg.github.com",
