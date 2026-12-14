@@ -1,0 +1,28 @@
+{
+  "name": "@bangmim/design-system-workspace",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "gallery": "npm --workspace apps/component-gallery run start",
+    "gallery:export": "npm --workspace apps/component-gallery run export:web",
+    "build:packages": "npm run build --workspace @bangmim/design-tokens && npm run build --workspace @bangmim/design-core",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "vitest run",
+    "verify": "npm run build:packages && npm run typecheck && npm run test && npm run pack:packages && npm run verify:consumer",
+    "verify:consumer": "node scripts/verify-package-consumer.mjs",
+    "verify:release": "node scripts/verify-release-artifact.mjs",
+    "pack:packages": "npm run build:packages && npm pack --workspace @bangmim/design-tokens && npm pack --workspace @bangmim/design-core"
+  },
+  "devDependencies": {
+    "@types/react": "~19.2.4",
+    "@types/react-test-renderer": "^19.1.0",
+    "react-test-renderer": "^19.2.3",
+    "tsup": "^8.5.0",
+    "typescript": "~6.0.3",
+    "vitest": "^3.2.4"
+  }
+}

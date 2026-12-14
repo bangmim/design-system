@@ -1,0 +1,21 @@
+{
+  "expo": {
+    "name": "Component Gallery",
+    "slug": "component-gallery",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "scheme": "component-gallery",
+    "plugins": [
+      "expo-router"
+    ],
+    "web": {
+      "bundler": "metro"
+    },
+    "android": {
+      "package": "com.mihigh093b.componentgallery"
+    },
+    "ios": {
+      "bundleIdentifier": "com.mihigh093b.componentgallery"
+    }
+  }
+}

@@ -1,0 +1,134 @@
+# Public API 초안
+
+이 문서는 `@bangmim/design-tokens`와 `@bangmim/design-core`의 공개 후보 API를 설명한다. 현재 패키지는 private 상태이므로 registry 설치 명령과 공개 URL은 아직 확정하지 않는다.
+
+## 지원 기준
+
+패키지 `peerDependencies`로 선언한 범위:
+
+- React >=19.2.0 <20
+- React Native >=0.86.0 <0.87
+
+Component Gallery에서 함께 검증한 환경 (peerDependencies로 강제하지 않음):
+
+- Expo SDK 57
+- React Native Web 0.21
+- TypeScript 6
+
+다른 React Native 또는 Expo 버전은 별도 호환성 검증 전 공식 지원으로 간주하지 않는다.
+
+## Tokens
+
+```ts
+import { colors, radii, spacing, typography } from '@bangmim/design-tokens';
+```
+
+현재 export:
+
+- `colors`: semantic color 후보
+- `radii`: 모서리 반경
+- `spacing`: 여백 단위
+- `typography`: 글자 크기와 기본 타이포그래피 값
+- `tokens`: 위 토큰 묶음
+
+앱 브랜드 값은 tokens를 직접 변경하지 않고 앱 theme adapter에서 매핑한다.
+
+## Core components
+
+```tsx
+import { Button, Card, EmptyState, Input, Text } from '@bangmim/design-core';
+```
+
+### Text
+
+React Native `TextProps`를 받고 기본 typography와 색상을 적용한다.
+
+```tsx
+<Text accessibilityRole="header">설정</Text>
+<Text>설명 문구</Text>
+```
+
+제목으로 사용하는 Text에는 의미에 맞는 `accessibilityRole="header"`를 지정한다. 현재 API는 heading 역할을 전달하며, 세부 heading level은 플랫폼별 검증 후 별도 계약으로 확정한다. 번역 문구와 화면 의미는 소비 앱이 소유한다.
+
+### Button
+
+주요 props:
+
+| prop | 타입 | 설명 |
+|---|---|---|
+| `label` | `string` | 버튼 표시 문구 |
+| `children` | `string` | `label` 대신 사용하는 표시 문구 |
+| `variant` | `primary \| secondary \| plain` | 시각적 변형 |
+| `small` | `boolean` | 작은 버튼 스타일 |
+| `loading` | `boolean` | 진행 중 상태. 버튼을 비활성화하고 busy 상태를 전달 |
+| `disabled` | `boolean` | 사용자 입력 비활성화 |
+| `accessibilityLabel` | `string` | 표시 문구와 다른 보조기술용 이름 |
+| `accessibilityState` | `AccessibilityState` | 소비 앱이 추가하는 접근성 상태 |
+
+```tsx
+<Button
+  label="저장"
+  accessibilityLabel="변경사항 저장"
+  onPress={save}
+/>
+<Button label="불러오는 중" loading onPress={load} />
+```
+
+`loading` 상태에서는 `onPress`가 실행되지 않으며, 버튼은 `disabled`와 `busy` 상태를 함께 전달한다. 아이콘만 있는 버튼은 현재 공개 API 범위에 포함하지 않는다.
+
+### Input
+
+`TextInputProps`를 받고 기본 테두리·색상·최소 높이를 적용한다.
+
+```tsx
+<Text>금액</Text>
+<Input accessibilityLabel="금액" placeholder="금액을 입력하세요" />
+```
+
+Placeholder만으로 입력 필드의 이름을 제공하지 않는다. 오류, 필수 표시, 도움말 문구는 소비 앱에서 visible label과 `accessibilityLabel`을 함께 조합한다.
+
+### Card
+
+React Native `ViewProps`를 받는 표시용 컨테이너다.
+
+```tsx
+<Card>
+  <Text>요약 내용</Text>
+</Card>
+```
+
+Card에는 저장·분석·네비게이션 같은 도메인 동작을 넣지 않는다.
+
+### EmptyState
+
+빈 상태의 표시 컨테이너다.
+
+```tsx
+<EmptyState
+  accessible
+  accessibilityLabel="아직 기록이 없습니다"
+  title="아직 기록이 없습니다"
+/>
+```
+
+재시도·추가·이동 동작은 소비 앱이 별도 Button으로 조합한다. 데이터 로딩과 오류 상태를 같은 빈 상태로 표현하지 않는다.
+
+## 호환성과 버전 (초안·미확정)
+
+현재 상태:
+
+- `0.1.0`에서는 tokens와 core의 버전이 같고, `design-core`는 정확히 같은 버전(`0.1.0`)의 `design-tokens`를 dependency로 사용한다.
+
+미확정 정책 후보 (확정되기 전까지 공개 계약이 아니다):
+
+- 공개 패키지의 breaking change를 SemVer major 변경으로 처리할지, `0.x` 기간의 버전 증가 규칙을 어떻게 둘지
+- tokens와 core가 항상 동일한 릴리스 버전을 사용할지
+- 패키지 registry와 설치 명령은 Public registry 결정 기록이 추가된 뒤 이 문서에 확정한다.
+
+## 접근성 검증 기준
+
+- 제목은 heading 역할과 일관된 시각적 계층을 유지한다. 세부 heading level은 플랫폼별 검증 후 확정한다.
+- 입력에는 visible label 또는 명시적인 `accessibilityLabel`을 제공한다.
+- Button은 label, disabled, loading/busy 상태를 보조기술에 전달한다.
+- 색상만으로 상태를 구분하지 않는다.
+- Web에서는 키보드 focus와 Enter/Space 동작을 별도로 확인한다.
