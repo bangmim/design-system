@@ -9,8 +9,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@bangmim/design-core": "0.1.0",
-    "@bangmim/design-tokens": "0.1.0",
+    "@bangmim/design-core": "0.1.1",
+    "@bangmim/design-tokens": "0.1.1",
     "expo": "~57.0.28",
     "expo-router": "~57.0.26",
     "react": "19.2.3",

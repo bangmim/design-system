@@ -8,34 +8,49 @@ on:
 
 permissions:
   contents: read
-  packages: write
+  id-token: write
 
 jobs:
   publish:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Check out source
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
       - name: Set up Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
-          registry-url: https://npm.pkg.github.com
-          cache: npm
+          registry-url: https://registry.npmjs.org
+
+      # npm trusted publishing requires npm CLI 11.5.1 or later.
+      - name: Update npm
+        run: npm install -g npm@^11.5.1
 
       - name: Install dependencies
-        run: npm ci
+        run: npm ci --ignore-scripts --no-audit --no-fund
 
-      - name: Build packages
-        run: npm run build:packages
+      - name: Check release version
+        run: |
+          tokens_version="$(node -p "require('./packages/tokens/package.json').version")"
+          core_version="$(node -p "require('./packages/core/package.json').version")"
+          if [ "$tokens_version" != "$core_version" ]; then
+            echo "tokens ($tokens_version) and core ($core_version) versions differ"
+            exit 1
+          fi
+          if [ "$GITHUB_REF_TYPE" = "tag" ] && [ "$GITHUB_REF_NAME" != "v$core_version" ]; then
+            echo "tag $GITHUB_REF_NAME does not match package version v$core_version"
+            exit 1
+          fi
+
+      - name: Verify packages
+        run: npm run verify
 
       - name: Publish tokens
-        run: npm publish --workspace @bangmim/design-tokens
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npm publish --workspace @bangmim/design-tokens --access public
 
       - name: Publish core
-        run: npm publish --workspace @bangmim/design-core
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npm publish --workspace @bangmim/design-core --access public

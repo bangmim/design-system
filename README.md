@@ -21,7 +21,7 @@ apps/component-gallery       Android/Web 시각 확인 앱
 ## 공개 API
 
 컴포넌트의 목적, 주요 props, 접근성 사용 예시는 [`docs/public-api.md`](./docs/public-api.md)에 정리합니다.
-현재 패키지는 아직 private 배포 상태이며, Public registry와 설치 명령은 공개 전환 검토가 끝난 뒤 확정합니다.
+패키지는 npm public registry로 배포합니다. 배포 절차와 설치 방법은 [`docs/npm-publishing.md`](./docs/npm-publishing.md)를 따릅니다.
 
 ## 실행
 
@@ -48,7 +48,7 @@ Web은 Expo 개발 서버에서 `w`로 열어 확인합니다. 현재 단계에�
 
 ```bash
 # 저장소 내부/CI smoke test 예시
-npm install ./bangmim-design-tokens-0.1.0.tgz ./bangmim-design-core-0.1.0.tgz
+npm install ./bangmim-design-tokens-0.1.1.tgz ./bangmim-design-core-0.1.1.tgz
 ```
 
 위 명령은 앱의 실제 dependency 설치 절차가 아닙니다. 실제 설치 경로는 공개 registry를 확정한 뒤 문서에 기록합니다.
