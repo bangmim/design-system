@@ -36,7 +36,7 @@ import { colors, radii, spacing, typography } from '@bangmim/design-tokens';
 ## Core components
 
 ```tsx
-import { Button, Card, EmptyState, Input, Text } from '@bangmim/design-core';
+import { Button, Card, DesignThemeProvider, EmptyState, Input, Text } from '@bangmim/design-core';
 ```
 
 ### Text
@@ -113,11 +113,38 @@ Card에는 저장·분석·네비게이션 같은 도메인 동작을 넣지 않
 
 재시도·추가·이동 동작은 소비 앱이 별도 Button으로 조합한다. 데이터 로딩과 오류 상태를 같은 빈 상태로 표현하지 않는다.
 
+### Theme (`DesignThemeProvider`, 0.2.0부터)
+
+앱이 다크 모드·큰 글씨 모드처럼 자기 테마를 가질 때, 공통 컴포넌트의 색·글자 크기·컨트롤 높이를 앱 값으로 바꾼다. Provider가 없으면 기본 테마(`defaultDesignTheme`)를 쓰므로 기존 화면은 그대로다.
+
+```tsx
+import { DesignThemeProvider } from '@bangmim/design-core';
+
+<DesignThemeProvider
+  theme={{
+    colors: { ink: '#FFFFFF', surface: '#1C1C1E', primary: '#78977F', onPrimary: '#FFFFFF' },
+    typography: { body: 20, bodyLineHeight: 28, button: 22 },
+    sizes: { controlHeight: 72 },
+  }}
+>
+  {children}
+</DesignThemeProvider>
+```
+
+- 넘기지 않은 값은 기본 테마 값을 쓴다(그룹별 부분 덮어쓰기).
+- `colors`: `ink`, `muted`, `surface`, `canvas`, `border`, `primary`, `primaryPressed`, `onPrimary`, `danger`, `success`
+- `typography`: `body`, `bodyLineHeight`, `caption`, `title`, `button`
+- `sizes`: `controlHeight`(Button·Input 최소 높이), `controlHeightSmall`(small Button)
+- `spacing`, `radii`는 바꾸지 않는다.
+- `theme` 객체는 앱에서 `useMemo` 등으로 고정해 넘긴다. 매 렌더 새 객체를 넘기면 스타일을 매번 다시 만든다.
+- 현재 테마 값은 `useDesignTheme()`, 병합 결과는 `createDesignTheme(overrides)`로 얻는다.
+- 모드 선택(라이트/다크/시스템)과 저장은 앱이 한다. 공통 패키지는 OS 설정을 직접 읽지 않는다.
+
 ## 호환성과 버전 (초안·미확정)
 
 현재 상태:
 
-- `0.1.1`에서는 tokens와 core의 버전이 같고, `design-core`는 정확히 같은 버전(`0.1.1`)의 `design-tokens`를 dependency로 사용한다.
+- `0.2.0`에서는 tokens와 core의 버전이 같고, `design-core`는 정확히 같은 버전(`0.2.0`)의 `design-tokens`를 dependency로 사용한다.
 
 미확정 정책 후보 (확정되기 전까지 공개 계약이 아니다):
 
