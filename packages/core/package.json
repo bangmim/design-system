@@ -1,6 +1,6 @@
 {
   "name": "@bangmim/design-core",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "license": "MIT",
   "type": "module",
   "publishConfig": {
@@ -31,7 +31,7 @@
     "react-native": ">=0.86.0 <0.87"
   },
   "dependencies": {
-    "@bangmim/design-tokens": "0.1.1"
+    "@bangmim/design-tokens": "0.2.0"
   }
 }
 

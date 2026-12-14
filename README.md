@@ -48,7 +48,7 @@ Web은 Expo 개발 서버에서 `w`로 열어 확인합니다. 현재 단계에�
 
 ```bash
 # 저장소 내부/CI smoke test 예시
-npm install ./bangmim-design-tokens-0.1.1.tgz ./bangmim-design-core-0.1.1.tgz
+npm install ./bangmim-design-tokens-0.2.0.tgz ./bangmim-design-core-0.2.0.tgz
 ```
 
 위 명령은 앱의 실제 dependency 설치 절차가 아닙니다. 실제 설치 경로는 공개 registry를 확정한 뒤 문서에 기록합니다.
