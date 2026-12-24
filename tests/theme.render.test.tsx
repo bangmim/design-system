@@ -17,7 +17,7 @@ vi.mock('react-native', () => {
   };
 });
 
-import { Button, Card, createDesignTheme, defaultDesignTheme, DesignThemeProvider, Input, Text } from '../packages/core/src/index';
+import { Button, Card, createDesignTheme, defaultDesignTheme, DesignThemeProvider, EmptyState, Input, Text } from '../packages/core/src/index';
 
 const flatten = (style: unknown): Record<string, unknown> =>
   Array.isArray(style) ? Object.assign({}, ...style.filter(Boolean).map(flatten)) : ((style as Record<string, unknown>) ?? {});
@@ -73,5 +73,68 @@ describe('design theme', () => {
     const input = renderer.root.findByType('text-input');
     expect(input.props.placeholderTextColor).toBe('#8E8E93');
     expect(flatten(input.props.style)).toMatchObject({ color: '#FFFFFF', minHeight: 72, fontSize: 20 });
+  });
+
+  const render = (element: React.ReactElement) => {
+    let renderer!: ReturnType<typeof create>;
+    act(() => { renderer = create(element); });
+    return renderer.root;
+  };
+  const pressableStyle = (root: ReturnType<typeof render>, pressed = false) =>
+    flatten((root.findByType('pressable').props.style as (state: { pressed: boolean }) => unknown)({ pressed }));
+
+  it('keeps the 0.2.0 look when an app passes nothing new', () => {
+    const base = { alignItems: 'center', borderRadius: 12, justifyContent: 'center', minHeight: 48, paddingHorizontal: 24 };
+    const label = { color: '#17212B', fontSize: 16, lineHeight: 24, fontWeight: '700' };
+    const primary = render(<Button label="저장" />);
+    expect(pressableStyle(primary)).toEqual({ ...base, backgroundColor: '#3867D6' });
+    expect(pressableStyle(primary, true)).toEqual({ ...base, backgroundColor: '#2F56B7' });
+    expect(flatten(primary.findByType('text').props.style)).toEqual({ ...label, color: '#FFFFFF' });
+
+    const secondary = render(<Button label="취소" variant="secondary" small />);
+    expect(pressableStyle(secondary)).toEqual({ ...base, minHeight: 38, paddingHorizontal: 16, backgroundColor: '#F5F7F9' });
+    expect(flatten(secondary.findByType('text').props.style)).toEqual({ ...label, fontSize: 13 });
+
+    const empty = render(<EmptyState title="없음" />);
+    expect(flatten(empty.findByType('view').props.style)).toEqual({ alignItems: 'center', backgroundColor: '#F5F7F9', borderRadius: 12, justifyContent: 'center', minHeight: 120, padding: 16 });
+  });
+
+  it('uses canvas for subtle fills until the app sets subtle', () => {
+    expect(createDesignTheme({ colors: { canvas: '#111111' } }).colors.subtle).toBe('#111111');
+    const colors = { canvas: '#F6F7F2', subtle: '#E8EEE5' };
+    expect(createDesignTheme({ colors }).colors).toMatchObject(colors);
+    const root = render(<DesignThemeProvider theme={{ colors }}><Button label="취소" variant="secondary" /></DesignThemeProvider>);
+    expect(pressableStyle(root).backgroundColor).toBe('#E8EEE5');
+  });
+
+  it('gives button icons the label color and size, and hides them from assistive technology', () => {
+    const icon = vi.fn(() => null);
+    const root = render(<Button label="공유" icon={icon} />);
+    expect(icon).toHaveBeenLastCalledWith({ color: '#FFFFFF', size: 20 });
+    expect(root.findByType('view').props['aria-hidden']).toBe(true);
+    expect(root.findByType('pressable').props.accessibilityLabel).toBe('공유');
+    expect(pressableStyle(root)).toMatchObject({ flexDirection: 'row', gap: 8 });
+
+    render(<Button label="공유" small variant="plain" icon={icon} />);
+    expect(icon).toHaveBeenLastCalledWith({ color: '#17212B', size: 16 });
+
+    icon.mockClear();
+    render(<Button label="공유" loading icon={icon} />);
+    expect(icon).not.toHaveBeenCalled();
+  });
+
+  it('keeps default text readable (WCAG 4.5:1)', () => {
+    const luminance = (hex: string) => [1, 3, 5]
+      .map((start) => parseInt(hex.slice(start, start + 2), 16) / 255)
+      .map((value) => (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4))
+      .reduce((sum, value, index) => sum + value * [0.2126, 0.7152, 0.0722][index], 0);
+    const contrast = (a: string, b: string) => {
+      const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+      return (light + 0.05) / (dark + 0.05);
+    };
+    const { colors } = defaultDesignTheme;
+    for (const [text, background] of [[colors.ink, colors.surface], [colors.ink, colors.subtle], [colors.muted, colors.surface], [colors.muted, colors.subtle], [colors.onPrimary, colors.primary], [colors.onPrimary, colors.primaryPressed]]) {
+      expect(contrast(text, background)).toBeGreaterThanOrEqual(4.5);
+    }
   });
 });
