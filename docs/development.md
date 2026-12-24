@@ -5,7 +5,7 @@ README 에서 옮겨 온 개발자용 안내입니다.
 ## 설치
 
 ```bash
-npm install @bangmim/design-tokens@0.2.0 @bangmim/design-core@0.2.0
+npm install @bangmim/design-tokens@0.3.0 @bangmim/design-core@0.3.0
 ```
 
 - 두 패키지는 항상 같은 버전으로 배포합니다. `design-core`는 정확히 같은 버전의 `design-tokens`를 dependency로 사용합니다.
@@ -307,7 +307,7 @@ npm run pack:packages
 | --- | --- |
 | 형태 | 개인 프로젝트 (오픈소스, MIT) |
 | 패키지 | `@bangmim/design-tokens`, `@bangmim/design-core` |
-| 최신 버전 | `0.2.0` (npm public registry) |
+| 최신 버전 | `0.3.0` (npm public registry) |
 | 지원 범위 | React `>=19.2.0 <20`, React Native `>=0.86.0 <0.87` (`peerDependencies`) |
 | 검증 환경 | Expo SDK 57, React Native Web 0.21, TypeScript 6 |
 | 사용처 | 「살뜰」 설정 화면 시범 적용 (두 패키지 `0.2.0` 고정) |

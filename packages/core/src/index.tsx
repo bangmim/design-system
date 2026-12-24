@@ -5,11 +5,13 @@ import {
   Text as NativeText,
   TextInput,
   View,
+  type ColorValue,
   type PressableProps,
   type TextInputProps,
   type TextProps,
   type ViewProps,
 } from 'react-native';
+import type { ReactNode } from 'react';
 import { useDesignTheme, type DesignTheme } from './theme';
 import {
   getButtonAccessibilityLabel,
@@ -45,15 +47,20 @@ export function Card({ style, ...props }: ViewProps) {
   return <View {...props} style={[styles.card, style]} />;
 }
 
+export type ButtonIconProps = { color: ColorValue; size: number };
+
 export type ButtonProps = PressableProps & ButtonContentProps & {
+  /** Decorative icon before the label. The app draws it with the given color and size. */
+  icon?: (props: ButtonIconProps) => ReactNode;
   variant?: ButtonVariant;
   small?: boolean;
   loading?: boolean;
 };
 
-export function Button({ label, children, variant = 'primary', small = false, loading = false, disabled, style, accessibilityLabel, accessibilityState, ...props }: ButtonProps) {
+export function Button({ label, children, variant = 'primary', small = false, loading = false, icon, disabled, style, accessibilityLabel, accessibilityState, ...props }: ButtonProps) {
   const { styles, theme } = useStyles();
   const content = getButtonContent(children, label);
+  const contentColor = variant === 'primary' ? theme.colors.onPrimary : theme.colors.ink;
 
   return (
     <Pressable
@@ -65,6 +72,7 @@ export function Button({ label, children, variant = 'primary', small = false, lo
       style={(state) => [
         styles.button,
         small && styles.buttonSmall,
+        icon && styles.buttonWithIcon,
         variant === 'secondary' && styles.buttonSecondary,
         variant === 'plain' && styles.buttonPlain,
         state.pressed && (variant === 'primary' ? styles.buttonPressed : styles.buttonSecondaryPressed),
@@ -72,7 +80,12 @@ export function Button({ label, children, variant = 'primary', small = false, lo
         typeof style === 'function' ? style(state) : style,
       ]}
     >
-      {loading ? <ActivityIndicator color={variant === 'primary' ? theme.colors.onPrimary : theme.colors.ink} /> : <Text style={[styles.buttonLabel, variant !== 'primary' && styles.buttonLabelSecondary, small && styles.buttonLabelSmall]}>{content}</Text>}
+      {loading ? <ActivityIndicator color={contentColor} /> : (
+        <>
+          {icon && <View accessibilityElementsHidden aria-hidden importantForAccessibility="no-hide-descendants">{icon({ color: contentColor, size: small ? theme.sizes.iconSmall : theme.sizes.icon })}</View>}
+          <Text style={[styles.buttonLabel, variant !== 'primary' && styles.buttonLabelSecondary, small && styles.buttonLabelSmall, icon && styles.buttonLabelWithIcon]}>{content}</Text>
+        </>
+      )}
     </Pressable>
   );
 }
@@ -93,16 +106,18 @@ function createStyles({ colors, radii, sizes, spacing, typography }: DesignTheme
     card: { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: radii.lg, borderWidth: 1, padding: spacing.lg },
     button: { alignItems: 'center', backgroundColor: colors.primary, borderRadius: radii.md, justifyContent: 'center', minHeight: sizes.controlHeight, paddingHorizontal: spacing.xl },
     buttonSmall: { minHeight: sizes.controlHeightSmall, paddingHorizontal: spacing.lg },
+    buttonWithIcon: { flexDirection: 'row', gap: spacing.sm },
     buttonPressed: { backgroundColor: colors.primaryPressed },
-    buttonSecondary: { backgroundColor: colors.canvas },
+    buttonSecondary: { backgroundColor: colors.subtle },
     buttonSecondaryPressed: { opacity: 0.76 },
     buttonPlain: { backgroundColor: 'transparent' },
     buttonDisabled: { opacity: 0.5 },
-    buttonLabel: { color: colors.onPrimary, fontSize: typography.button, fontWeight: '700' },
+    buttonLabel: { color: colors.onPrimary, fontSize: typography.button, fontWeight: typography.buttonWeight },
     buttonLabelSecondary: { color: colors.ink },
+    buttonLabelWithIcon: { flexShrink: 1 },
     buttonLabelSmall: { fontSize: typography.caption },
     input: { borderColor: colors.border, borderRadius: radii.md, borderWidth: 1, color: colors.ink, fontSize: typography.body, minHeight: sizes.controlHeight, paddingHorizontal: spacing.md },
-    emptyState: { alignItems: 'center', backgroundColor: colors.canvas, borderRadius: radii.md, justifyContent: 'center', minHeight: 120, padding: spacing.lg },
+    emptyState: { alignItems: 'center', backgroundColor: colors.subtle, borderRadius: radii.md, justifyContent: 'center', minHeight: 120, padding: spacing.lg },
     emptyTitle: { color: colors.muted },
   });
 }

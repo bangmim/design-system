@@ -60,6 +60,7 @@ React Native `TextProps`를 받고 기본 typography와 색상을 적용한다.
 | `children` | `string` | `label` 대신 사용하는 표시 문구 |
 | `variant` | `primary \| secondary \| plain` | 시각적 변형 |
 | `small` | `boolean` | 작은 버튼 스타일 |
+| `icon` | `({ color, size }) => ReactNode` | 글자 앞에 놓는 장식 아이콘(`0.3.0`부터). 색과 크기는 버튼이 넘긴다 |
 | `loading` | `boolean` | 진행 중 상태. 버튼을 비활성화하고 busy 상태를 전달 |
 | `disabled` | `boolean` | 사용자 입력 비활성화 |
 | `accessibilityLabel` | `string` | 표시 문구와 다른 보조기술용 이름 |
@@ -74,7 +75,13 @@ React Native `TextProps`를 받고 기본 typography와 색상을 적용한다.
 <Button label="불러오는 중" loading onPress={load} />
 ```
 
-`loading` 상태에서는 `onPress`가 실행되지 않으며, 버튼은 `disabled`와 `busy` 상태를 함께 전달한다. 아이콘만 있는 버튼은 현재 공개 API 범위에 포함하지 않는다.
+`loading` 상태에서는 `onPress`가 실행되지 않으며, 버튼은 `disabled`와 `busy` 상태를 함께 전달한다. 로딩 중에는 아이콘 대신 진행 표시만 보인다. 아이콘만 있는 버튼은 현재 공개 API 범위에 포함하지 않는다.
+
+```tsx
+<Button label="공유" icon={({ color, size }) => <ShareIcon color={color} size={size} />} onPress={share} />
+```
+
+아이콘 그림은 앱이 가진다. 공통 패키지는 아이콘 라이브러리에 의존하지 않는다. 아이콘은 보조기술에서 숨기며, 버튼 이름은 `label` 또는 `accessibilityLabel`에서 가져온다.
 
 ### Input
 
@@ -132,9 +139,12 @@ import { DesignThemeProvider } from '@bangmim/design-core';
 ```
 
 - 넘기지 않은 값은 기본 테마 값을 쓴다(그룹별 부분 덮어쓰기).
-- `colors`: `ink`, `muted`, `surface`, `canvas`, `border`, `primary`, `primaryPressed`, `onPrimary`, `danger`, `success`
-- `typography`: `body`, `bodyLineHeight`, `caption`, `title`, `button`
-- `sizes`: `controlHeight`(Button·Input 최소 높이), `controlHeightSmall`(small Button)
+- `colors`: `ink`, `muted`, `surface`, `canvas`, `subtle`, `border`, `primary`, `primaryPressed`, `onPrimary`, `danger`, `success`
+  - `canvas`는 화면 바탕, `subtle`(`0.3.0`부터)은 보조 버튼과 빈 상태의 옅은 바탕이다. `subtle`을 넘기지 않으면 `canvas`와 같은 값을 쓰므로 `0.2.0`과 모양이 같다.
+- `typography`: `body`, `bodyLineHeight`, `caption`, `title`, `button`, `buttonWeight`(`0.3.0`부터, 기본 `'700'`)
+- `sizes`: `controlHeight`(Button·Input 최소 높이), `controlHeightSmall`(small Button), `icon`·`iconSmall`(`0.3.0`부터, 버튼 아이콘 크기, 기본 20·16)
+- 색 값은 앱이 가진다. 공통 패키지에 앱별 색 묶음을 넣지 않는다. 앱에만 있는 색(게임 판, 그래프 등)은 테마에 넣지 않고 앱 코드에 둔다.
+- 글자와 바탕의 대비(`ink`/`surface`, `onPrimary`/`primary`, `muted`/`surface`)는 4.5:1 이상을 권장하며 앱이 확인한다.
 - `spacing`, `radii`는 바꾸지 않는다.
 - `theme` 객체는 앱에서 `useMemo` 등으로 고정해 넘긴다. 매 렌더 새 객체를 넘기면 스타일을 매번 다시 만든다.
 - 현재 테마 값은 `useDesignTheme()`, 병합 결과는 `createDesignTheme(overrides)`로 얻는다.
@@ -144,7 +154,7 @@ import { DesignThemeProvider } from '@bangmim/design-core';
 
 현재 상태:
 
-- `0.2.0`에서는 tokens와 core의 버전이 같고, `design-core`는 정확히 같은 버전(`0.2.0`)의 `design-tokens`를 dependency로 사용한다.
+- `0.3.0`에서는 tokens와 core의 버전이 같고, `design-core`는 정확히 같은 버전(`0.3.0`)의 `design-tokens`를 dependency로 사용한다.
 
 미확정 정책 후보 (확정되기 전까지 공개 계약이 아니다):
 
