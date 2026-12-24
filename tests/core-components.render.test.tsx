@@ -10,6 +10,10 @@ vi.mock('react-native', () => {
   return {
     ActivityIndicator: host('activity-indicator'),
     Pressable: host('pressable'),
+    KeyboardAvoidingView: host('keyboard-avoiding-view'),
+    Modal: host('modal'),
+    Platform: { OS: 'android' },
+    ScrollView: host('scroll-view'),
     StyleSheet: { create: (styles: unknown) => styles },
     Text: host('text'),
     TextInput: host('text-input'),

@@ -10,7 +10,7 @@
 ## 설치
 
 ```bash
-npm install @bangmim/design-tokens@0.3.0 @bangmim/design-core@0.3.0
+npm install @bangmim/design-tokens@0.4.0 @bangmim/design-core@0.4.0
 ```
 
 앱에서는 정확한 버전과 lockfile을 사용한다.

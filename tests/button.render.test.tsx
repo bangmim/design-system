@@ -15,6 +15,10 @@ vi.mock('react-native', () => {
         style: typeof style === 'function' ? style({ pressed: false }) : style,
       }, children)
     ),
+    KeyboardAvoidingView: host('keyboard-avoiding-view'),
+    Modal: host('modal'),
+    Platform: { OS: 'android' },
+    ScrollView: host('scroll-view'),
     StyleSheet: { create: (styles: unknown) => styles },
     Text: host('text'),
     TextInput: host('text-input'),

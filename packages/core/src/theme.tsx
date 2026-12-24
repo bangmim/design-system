@@ -15,6 +15,8 @@ export type DesignColors = {
   primaryPressed: string;
   onPrimary: string;
   danger: string;
+  /** Translucent color behind dialogs and sheets. */
+  scrim: string;
   success: string;
 };
 
@@ -60,6 +62,7 @@ export const defaultDesignTheme: DesignTheme = {
     primaryPressed: colors.primaryPressed,
     onPrimary: colors.surface,
     danger: colors.danger,
+    scrim: 'rgba(0, 0, 0, 0.42)',
     success: colors.success,
   },
   typography: {

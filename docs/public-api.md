@@ -7,7 +7,7 @@
 패키지 `peerDependencies`로 선언한 범위:
 
 - React >=19.2.0 <20
-- React Native >=0.86.0 <0.87
+- React Native >=0.83.0 <0.89 (0.83.1·0.86.3·0.88.1에 설치해 타입을 확인했고, 화면은 0.86.3에서 확인했다)
 
 Component Gallery에서 함께 검증한 환경 (peerDependencies로 강제하지 않음):
 
@@ -15,7 +15,7 @@ Component Gallery에서 함께 검증한 환경 (peerDependencies로 강제하�
 - React Native Web 0.21
 - TypeScript 6
 
-다른 React Native 또는 Expo 버전은 별도 호환성 검증 전 공식 지원으로 간주하지 않는다.
+이 범위 밖의 React Native 또는 다른 Expo 버전은 별도 호환성 검증 전 공식 지원으로 간주하지 않는다.
 
 ## Tokens
 
@@ -36,7 +36,7 @@ import { colors, radii, spacing, typography } from '@bangmim/design-tokens';
 ## Core components
 
 ```tsx
-import { Button, Card, DesignThemeProvider, EmptyState, Input, Text } from '@bangmim/design-core';
+import { BottomSheet, Button, Card, DesignThemeProvider, Dialog, EmptyState, Input, Screen, Text } from '@bangmim/design-core';
 ```
 
 ### Text
@@ -120,6 +120,51 @@ Card에는 저장·분석·네비게이션 같은 도메인 동작을 넣지 않
 
 재시도·추가·이동 동작은 소비 앱이 별도 Button으로 조합한다. 데이터 로딩과 오류 상태를 같은 빈 상태로 표현하지 않는다.
 
+### Dialog · BottomSheet (`0.4.0`부터)
+
+`Dialog`는 화면 가운데, `BottomSheet`는 화면 아래에 뜨는 창 틀이다. 제목·문구·버튼은 앱이 안에 넣는다.
+
+```tsx
+const insets = useSafeAreaInsets();
+
+<Dialog visible={open} onClose={close} insets={insets}>
+  <Text accessibilityRole="header">처음부터 다시 할까요?</Text>
+  <Button label="다시 시작" onPress={restart} />
+  <Button label="취소" variant="secondary" onPress={close} />
+</Dialog>
+
+<BottomSheet visible={open} onClose={close} insets={insets} handle>
+  <ScrollView>{rows}</ScrollView>
+</BottomSheet>
+```
+
+| prop | 설명 |
+|---|---|
+| `visible` · `onClose` | 열림 상태는 앱이 가진다. 안드로이드 뒤로 가기, Web의 Esc, 창 바깥 누르기가 `onClose`를 부른다 |
+| `closeOnBackdrop` | `false`면 바깥을 눌러도 닫히지 않는다. 뒤로 가기는 그대로 `onClose`를 부른다 |
+| `backdropLabel` | 바깥 영역의 보조기술용 이름. 창 안에 닫기 버튼이 있으면 넣지 않는다 |
+| `insets` | 상태 줄·내비게이션 바 높이. 앱이 `useSafeAreaInsets()` 값을 넘긴다. 공통 패키지는 safe-area 라이브러리에 의존하지 않는다 |
+| `style` | 창 틀(색·모서리·폭·테두리) |
+| `contentStyle` | `Dialog` 안쪽 여백과 간격 |
+| `height` · `handle` | `BottomSheet`의 고정 높이와 위쪽 손잡이 표시. 손잡이는 모양일 뿐 끌어서 닫는 동작은 없다 |
+
+- `Dialog`는 내용이 길면 창 안에서 스크롤한다. `BottomSheet`는 목록을 담는 일이 많아 스크롤을 앱이 넣는다.
+- 창 안에 닫을 수 있는 버튼을 둔다. 바깥 누르기만으로 닫게 하지 않는다.
+
+### Screen (`0.4.0`부터)
+
+앱 바탕색(`canvas`)으로 화면을 채우고 내용을 안전 영역 안에 놓는다.
+
+```tsx
+<Screen insets={useSafeAreaInsets()} scroll maxWidth={480} contentStyle={{ padding: 20 }}>
+  {children}
+</Screen>
+```
+
+- 머리줄이나 탭 막대가 이미 가린 쪽은 `insets`에서 뺀다(예: `{ bottom: insets.bottom }`).
+- 화면 안에 `FlatList` 같은 목록이 있으면 `scroll`을 쓰지 않는다.
+- 머리줄, 탭 막대, 화면 이동은 앱이 가진다.
+
 ### Theme (`DesignThemeProvider`, 0.2.0부터)
 
 앱이 다크 모드·큰 글씨 모드처럼 자기 테마를 가질 때, 공통 컴포넌트의 색·글자 크기·컨트롤 높이를 앱 값으로 바꾼다. Provider가 없으면 기본 테마(`defaultDesignTheme`)를 쓰므로 기존 화면은 그대로다.
@@ -139,7 +184,7 @@ import { DesignThemeProvider } from '@bangmim/design-core';
 ```
 
 - 넘기지 않은 값은 기본 테마 값을 쓴다(그룹별 부분 덮어쓰기).
-- `colors`: `ink`, `muted`, `surface`, `canvas`, `subtle`, `border`, `primary`, `primaryPressed`, `onPrimary`, `danger`, `success`
+- `colors`: `ink`, `muted`, `surface`, `canvas`, `subtle`, `border`, `primary`, `primaryPressed`, `onPrimary`, `danger`, `success`, `scrim`(`0.4.0`부터, 뜨는 창 뒤를 덮는 반투명 색)
   - `canvas`는 화면 바탕, `subtle`(`0.3.0`부터)은 보조 버튼과 빈 상태의 옅은 바탕이다. `subtle`을 넘기지 않으면 `canvas`와 같은 값을 쓰므로 `0.2.0`과 모양이 같다.
 - `typography`: `body`, `bodyLineHeight`, `caption`, `title`, `button`, `buttonWeight`(`0.3.0`부터, 기본 `'700'`)
 - `sizes`: `controlHeight`(Button·Input 최소 높이), `controlHeightSmall`(small Button), `icon`·`iconSmall`(`0.3.0`부터, 버튼 아이콘 크기, 기본 20·16)
@@ -154,7 +199,7 @@ import { DesignThemeProvider } from '@bangmim/design-core';
 
 현재 상태:
 
-- `0.3.0`에서는 tokens와 core의 버전이 같고, `design-core`는 정확히 같은 버전(`0.3.0`)의 `design-tokens`를 dependency로 사용한다.
+- `0.4.0`에서는 tokens와 core의 버전이 같고, `design-core`는 정확히 같은 버전(`0.4.0`)의 `design-tokens`를 dependency로 사용한다.
 
 미확정 정책 후보 (확정되기 전까지 공개 계약이 아니다):
 

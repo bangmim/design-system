@@ -15,7 +15,7 @@ npm 에 공개 배포하고 있고, 출시 앱 「살뜰」의 설정 화면에 
 | 패키지 | 내용 |
 | --- | --- |
 | `@bangmim/design-tokens` | 색, 간격, 모서리, 글자 크기 같은 기본 값 |
-| `@bangmim/design-core` | Button, Input, Card, Text, EmptyState 와 앱 테마 적용 |
+| `@bangmim/design-core` | Button, Input, Card, Text, EmptyState, Dialog, BottomSheet, Screen 과 앱 테마 적용 |
 
 - 공통 패키지에는 비즈니스 로직, 저장소, 분석, 광고, 결제 코드를 넣지 않습니다.
 - 브랜드 색, 다크 모드, 큰 글씨 모드처럼 앱마다 다른 부분은 각 앱의 테마로 바꿉니다.
@@ -24,7 +24,7 @@ npm 에 공개 배포하고 있고, 출시 앱 「살뜰」의 설정 화면에 
 ## 설치와 사용
 
 ```bash
-npm install @bangmim/design-tokens@0.3.0 @bangmim/design-core@0.3.0
+npm install @bangmim/design-tokens@0.4.0 @bangmim/design-core@0.4.0
 ```
 
 ```tsx
@@ -53,7 +53,7 @@ import { Button, Card, Text } from '@bangmim/design-core';
 
 | 구분 | 사용 기술 |
 | --- | --- |
-| 패키지 | React 19, React Native 0.86, TypeScript 6 |
+| 패키지 | React 19, React Native 0.83~0.88, TypeScript 6 |
 | 확인용 앱 | Expo SDK 57, React Native Web |
 | 빌드·테스트 | tsup, npm workspaces, Vitest |
 | 배포 | GitHub Actions, npm trusted publishing |

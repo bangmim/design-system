@@ -22,6 +22,10 @@ import {
 } from './button';
 
 export type { ButtonContentProps, ButtonTextContent, ButtonVariant } from './button';
+export { BottomSheet, Dialog } from './overlay';
+export type { BottomSheetProps, DialogProps, ScreenInsets } from './overlay';
+export { Screen } from './screen';
+export type { ScreenProps } from './screen';
 export { createDesignTheme, defaultDesignTheme, DesignThemeProvider, useDesignTheme } from './theme';
 export type { DesignColors, DesignSizes, DesignTheme, DesignThemeOverrides, DesignThemeProviderProps, DesignTypography } from './theme';
 

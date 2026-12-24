@@ -5,7 +5,7 @@ README 에서 옮겨 온 개발자용 안내입니다.
 ## 설치
 
 ```bash
-npm install @bangmim/design-tokens@0.3.0 @bangmim/design-core@0.3.0
+npm install @bangmim/design-tokens@0.4.0 @bangmim/design-core@0.4.0
 ```
 
 - 두 패키지는 항상 같은 버전으로 배포합니다. `design-core`는 정확히 같은 버전의 `design-tokens`를 dependency로 사용합니다.
@@ -82,6 +82,9 @@ export function AppTheme({ children }: { children: ReactNode }) {
 | `Input` | `TextInputProps` | 기본 테두리·색상·최소 높이를 적용한 입력창 |
 | `Card` | `ViewProps` | 표시용 컨테이너 |
 | `EmptyState` | `ViewProps` + `title` | 빈 상태 표시 컨테이너 (`title` 기본값 `내용이 없습니다`) |
+| `Dialog` | `visible` · `onClose` + `insets` · `style` · `contentStyle` | 화면 가운데 뜨는 창. 내용이 길면 안에서 스크롤 (`0.4.0`부터) |
+| `BottomSheet` | `visible` · `onClose` + `insets` · `height` · `handle` · `style` | 화면 아래에서 올라오는 창 (`0.4.0`부터) |
+| `Screen` | `ViewProps` + `insets` · `scroll` · `maxWidth` · `contentStyle` | 앱 바탕색과 안전 영역을 적용한 화면 틀 (`0.4.0`부터) |
 
 `Button` 주요 props:
 
@@ -107,12 +110,12 @@ export function AppTheme({ children }: { children: ReactNode }) {
 
 | 테마 그룹 | 바꿀 수 있는 값 |
 | --- | --- |
-| `colors` | `ink`, `muted`, `surface`, `canvas`, `border`, `primary`, `primaryPressed`, `onPrimary`, `danger`, `success` |
+| `colors` | `ink`, `muted`, `surface`, `canvas`, `border`, `primary`, `primaryPressed`, `onPrimary`, `danger`, `success`, `scrim` |
 | `typography` | `body`, `bodyLineHeight`, `caption`, `title`, `button` |
 | `sizes` | `controlHeight`(Button·Input 최소 높이, 기본 48), `controlHeightSmall`(small Button, 기본 38) |
 | `spacing`, `radii` | 바꾸지 않음 (토큰 값 고정) |
 
-타입 export: `ButtonProps`, `ButtonContentProps`, `ButtonTextContent`, `ButtonVariant`, `DesignTheme`, `DesignThemeOverrides`, `DesignThemeProviderProps`, `DesignColors`, `DesignTypography`, `DesignSizes`
+타입 export: `DialogProps`, `BottomSheetProps`, `ScreenProps`, `ScreenInsets`, `ButtonProps`, `ButtonContentProps`, `ButtonTextContent`, `ButtonVariant`, `DesignTheme`, `DesignThemeOverrides`, `DesignThemeProviderProps`, `DesignColors`, `DesignTypography`, `DesignSizes`
 
 ### `@bangmim/design-tokens` — 토큰
 
@@ -179,6 +182,8 @@ packages
 └── core                       # @bangmim/design-core — React Native 공통 컴포넌트
     └── src
         ├── index.tsx          # Text · Card · Button · Input · EmptyState
+        ├── overlay.tsx        # Dialog · BottomSheet
+        ├── screen.tsx         # Screen
         ├── button.ts          # Button 표시 문구·접근성 계약 (순수 함수)
         └── theme.tsx          # DesignThemeProvider · useDesignTheme · createDesignTheme
 
