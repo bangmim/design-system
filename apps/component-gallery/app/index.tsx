@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Stack } from 'expo-router';
-import { Button, Card, DesignThemeProvider, EmptyState, Input, Text, type ButtonIconProps, type DesignThemeOverrides } from '@bangmim/design-core';
+import { BottomSheet, Button, Card, DesignThemeProvider, Dialog, EmptyState, Input, Screen, Text, type ButtonIconProps, type DesignThemeOverrides } from '@bangmim/design-core';
 import { colors, spacing } from '@bangmim/design-tokens';
 
 const greenTheme: DesignThemeOverrides = {
@@ -29,6 +29,27 @@ function ThemeExample({ title, theme }: { title: string; theme: DesignThemeOverr
         <EmptyState title="아직 기록이 없습니다" />
       </View>
     </DesignThemeProvider>
+  );
+}
+
+function OverlayExample({ name }: { name: string }) {
+  const [open, setOpen] = useState<'short' | 'long' | 'sheet' | null>(null);
+  const close = () => setOpen(null);
+  return (
+    <>
+      <Button label={`${name} 창 열기`} variant="secondary" onPress={() => setOpen('short')} />
+      <Button label={`${name} 긴 창 열기`} variant="secondary" onPress={() => setOpen('long')} />
+      <Button label={`${name} 바텀시트 열기`} variant="secondary" onPress={() => setOpen('sheet')} />
+      <Dialog testID="dialog" visible={open === 'short' || open === 'long'} onClose={close} contentStyle={{ gap: spacing.md }}>
+        <Text accessibilityRole="header" style={styles.sectionTitle}>처음부터 다시 할까요?</Text>
+        {Array.from({ length: open === 'long' ? 40 : 1 }, (_, index) => <Text key={index}>지금까지 움직인 기록이 사라집니다.</Text>)}
+        <Button label="닫기" onPress={close} />
+      </Dialog>
+      <BottomSheet testID="sheet" visible={open === 'sheet'} onClose={close} handle>
+        <Text accessibilityRole="header" style={styles.sectionTitle}>날짜 고르기</Text>
+        <Button label="닫기" onPress={close} />
+      </BottomSheet>
+    </>
   );
 }
 
@@ -72,6 +93,17 @@ export default function Gallery() {
       </View>
 
       <View style={styles.section}>
+        <Text accessibilityRole="header" style={styles.sectionTitle}>Dialog · BottomSheet</Text>
+        <OverlayExample name="기본" />
+        <DesignThemeProvider theme={greenTheme}><OverlayExample name="초록" /></DesignThemeProvider>
+      </View>
+
+      <View style={styles.section}>
+        <Text accessibilityRole="header" style={styles.sectionTitle}>Screen</Text>
+        <View style={styles.screenExample}><Screen testID="screen" insets={{ top: 24, bottom: 16 }} maxWidth={240} contentStyle={{ backgroundColor: colors.surface }}><Text>위 24, 아래 16을 비우고 최대 폭 240으로 놓입니다.</Text></Screen></View>
+      </View>
+
+      <View style={styles.section}>
         <Text accessibilityRole="header" style={styles.sectionTitle}>앱별 테마</Text>
         <ThemeExample title="초록 테마" theme={greenTheme} />
         <ThemeExample title="보라 테마" theme={purpleTheme} />
@@ -87,6 +119,7 @@ const styles = StyleSheet.create({
   description: { color: colors.muted },
   status: { color: colors.muted, minHeight: 24 },
   section: { gap: spacing.sm },
+  screenExample: { height: 160 },
   example: { borderRadius: 18, gap: spacing.md, padding: spacing.lg },
   exampleTitle: { fontWeight: '700' },
   sectionTitle: { fontSize: 18, fontWeight: '700', marginBottom: spacing.xs },
