@@ -1,6 +1,12 @@
 import React from 'react';
 import { act, create, type ReactTestInstance } from 'react-test-renderer';
-import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+
+const keyboard = vi.hoisted(() => ({
+  os: 'android',
+  listeners: [] as { name: string; listener: (event?: unknown) => void }[],
+  top: undefined as number | undefined,
+}));
 
 vi.mock('react-native', () => {
   const host = (name: string) => ({ children, ...props }: { children?: React.ReactNode; [key: string]: unknown }) => (
@@ -8,9 +14,18 @@ vi.mock('react-native', () => {
   );
   return {
     ActivityIndicator: host('activity-indicator'),
+    Keyboard: {
+      addListener: (name: string, listener: () => void) => {
+        const entry = { name, listener };
+        keyboard.listeners.push(entry);
+        return { remove: () => { keyboard.listeners = keyboard.listeners.filter((item) => item !== entry); } };
+      },
+      isVisible: () => keyboard.top !== undefined,
+      metrics: () => (keyboard.top === undefined ? undefined : { screenY: keyboard.top }),
+    },
     KeyboardAvoidingView: host('keyboard-avoiding-view'),
     Modal: ({ visible, children, ...props }: { visible: boolean; children?: React.ReactNode }) => (visible ? React.createElement('modal', props, children) : null),
-    Platform: { OS: 'android' },
+    Platform: { get OS() { return keyboard.os; } },
     Pressable: host('pressable'),
     ScrollView: host('scroll-view'),
     StyleSheet: { create: (styles: unknown) => styles },
@@ -80,6 +95,67 @@ describe.each([['Dialog', Dialog], ['BottomSheet', BottomSheet]] as const)('%s',
 it('keeps the dialog clear of system bars', () => {
   const root = render(<Dialog visible insets={{ top: 40, bottom: 34 }} onClose={() => undefined} />);
   expect(flatten(root.findByType('keyboard-avoiding-view' as never).props.style)).toMatchObject({ paddingTop: 64, paddingBottom: 58, paddingLeft: 24 });
+});
+
+describe('Dialog with the Android keyboard', () => {
+  const frame = (root: ReactTestInstance) => root.findByType('keyboard-avoiding-view' as never);
+  const paddingBottom = (root: ReactTestInstance) => flatten(frame(root).props.style).paddingBottom;
+  const layout = (root: ReactTestInstance) => act(() => frame(root).props.onLayout({ nativeEvent: { layout: { height: 914 } } }));
+
+  const emit = (name: string, screenY: number) => act(() => {
+    keyboard.listeners.filter((item) => item.name === name).forEach((item) => item.listener({ endCoordinates: { screenY } }));
+  });
+
+  beforeEach(() => { Object.assign(keyboard, { os: 'android', listeners: [], top: undefined }); });
+
+  it('leaves the covered area free and goes back once the keyboard is hidden', () => {
+    const root = render(<Dialog visible insets={{ bottom: 24 }} onClose={() => undefined} />);
+    layout(root);
+    expect(frame(root).props.behavior).toBeUndefined();
+    expect(paddingBottom(root)).toBe(48);
+    emit('keyboardDidShow', 578);
+    expect(paddingBottom(root)).toBe(360);
+    // Android reports the bottom of the visible area, which is above the bottom of this modal.
+    emit('keyboardDidHide', 840);
+    expect(paddingBottom(root)).toBe(48);
+  });
+
+  it('avoids a keyboard that is already open and stops listening while hidden', () => {
+    keyboard.top = 578;
+    let renderer!: ReturnType<typeof create>;
+    act(() => { renderer = create(<Dialog visible onClose={() => undefined} />); });
+    keyboard.top = undefined;
+    layout(renderer.root);
+    expect(paddingBottom(renderer.root)).toBe(360);
+    act(() => renderer.update(<Dialog visible={false} onClose={() => undefined} />));
+    expect(keyboard.listeners).toEqual([]);
+  });
+
+  it('forgets the keyboard when closed, so the next opening starts from the center', () => {
+    const paddings: unknown[] = [];
+    let renderer!: ReturnType<typeof create>;
+    const element = (visible: boolean) => (
+      <React.Profiler id="dialog" onRender={() => { if (visible && renderer) paddings.push(paddingBottom(renderer.root)); }}>
+        <Dialog visible={visible} onClose={() => undefined} />
+      </React.Profiler>
+    );
+    act(() => { renderer = create(element(true)); });
+    layout(renderer.root);
+    emit('keyboardDidShow', 578);
+    expect(paddingBottom(renderer.root)).toBe(360);
+    act(() => renderer.update(element(false)));
+    paddings.length = 0;
+    act(() => renderer.update(element(true)));
+    expect(paddings.length).toBeGreaterThan(0);
+    expect(new Set(paddings)).toEqual(new Set([24]));
+  });
+
+  it('keeps the built-in behavior on iOS', () => {
+    keyboard.os = 'ios';
+    const root = render(<Dialog visible onClose={() => undefined} />);
+    expect(frame(root).props.behavior).toBe('padding');
+    expect(keyboard.listeners).toEqual([]);
+  });
 });
 
 it('adds the bottom inset to the sheet and shows the handle on request', () => {
