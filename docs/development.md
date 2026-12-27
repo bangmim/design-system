@@ -5,7 +5,7 @@ README 에서 옮겨 온 개발자용 안내입니다.
 ## 설치
 
 ```bash
-npm install @bangmim/design-tokens@0.4.0 @bangmim/design-core@0.4.0
+npm install @bangmim/design-tokens@0.4.1 @bangmim/design-core@0.4.1
 ```
 
 - 두 패키지는 항상 같은 버전으로 배포합니다. `design-core`는 정확히 같은 버전의 `design-tokens`를 dependency로 사용합니다.

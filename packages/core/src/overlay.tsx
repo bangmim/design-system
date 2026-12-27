@@ -1,5 +1,6 @@
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import {
+  Keyboard,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -73,16 +74,42 @@ function Backdrop({ label, onPress }: { label?: string; onPress?: () => void }) 
   );
 }
 
+/**
+ * Height of the window area covered by the Android keyboard.
+ * In React Native 0.83 (fixed by 0.86.3) KeyboardAvoidingView treats `keyboardDidHide` as a keyboard at the bottom of the visible area. A modal that also covers
+ * the system bars is taller than that, so its `height` behavior keeps switching between two heights and never settles.
+ */
+function useAndroidKeyboardOverlap(visible: boolean) {
+  const [keyboardTop, setKeyboardTop] = useState<number>();
+  const [windowHeight, setWindowHeight] = useState(0);
+
+  useEffect(() => {
+    if (Platform.OS !== 'android' || !visible) return undefined;
+    setKeyboardTop(Keyboard.isVisible() ? Keyboard.metrics()?.screenY : undefined);
+    const shown = Keyboard.addListener('keyboardDidShow', (event) => setKeyboardTop(event.endCoordinates.screenY));
+    const hidden = Keyboard.addListener('keyboardDidHide', () => setKeyboardTop(undefined));
+    return () => {
+      shown.remove();
+      hidden.remove();
+      setKeyboardTop(undefined);
+    };
+  }, [visible]);
+
+  return { overlap: keyboardTop === undefined ? 0 : Math.max(0, windowHeight - keyboardTop), setWindowHeight };
+}
+
 /** Panel in the middle of the screen. Long content scrolls inside the panel. */
 export function Dialog({ visible, onClose, onShow, closeOnBackdrop = true, backdropLabel, insets, style, contentStyle, accessibilityRole, testID, children }: DialogProps) {
   const { styles, theme } = useOverlayStyles();
+  const { overlap, setWindowHeight } = useAndroidKeyboardOverlap(visible);
   const gap = theme.spacing.xl;
   return (
     <Modal animationType="fade" navigationBarTranslucent onRequestClose={onClose} onShow={onShow} statusBarTranslucent transparent visible={visible}>
       <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        onLayout={(event) => setWindowHeight(event.nativeEvent.layout.height)}
         style={[styles.center, {
-          paddingBottom: gap + (insets?.bottom ?? 0),
+          paddingBottom: gap + Math.max(overlap, insets?.bottom ?? 0),
           paddingLeft: gap + (insets?.left ?? 0),
           paddingRight: gap + (insets?.right ?? 0),
           paddingTop: gap + (insets?.top ?? 0),

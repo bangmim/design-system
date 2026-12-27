@@ -149,6 +149,7 @@ const insets = useSafeAreaInsets();
 | `height` · `handle` | `BottomSheet`의 고정 높이와 위쪽 손잡이 표시. 손잡이는 모양일 뿐 끌어서 닫는 동작은 없다 |
 
 - `Dialog`는 내용이 길면 창 안에서 스크롤한다. `BottomSheet`는 목록을 담는 일이 많아 스크롤을 앱이 넣는다.
+- `Dialog`는 키보드가 뜨면 가려진 만큼 위로 비켜난다. `0.4.0`은 React Native 0.83 안드로이드에서 키보드가 내려간 뒤 높이를 끝없이 다시 계산하는 문제가 있어 `0.4.1` 이상을 쓴다.
 - 창 안에 닫을 수 있는 버튼을 둔다. 바깥 누르기만으로 닫게 하지 않는다.
 
 ### Screen (`0.4.0`부터)
@@ -199,7 +200,7 @@ import { DesignThemeProvider } from '@bangmim/design-core';
 
 현재 상태:
 
-- `0.4.0`에서는 tokens와 core의 버전이 같고, `design-core`는 정확히 같은 버전(`0.4.0`)의 `design-tokens`를 dependency로 사용한다.
+- `0.4.1`에서는 tokens와 core의 버전이 같고, `design-core`는 정확히 같은 버전(`0.4.1`)의 `design-tokens`를 dependency로 사용한다.
 
 미확정 정책 후보 (확정되기 전까지 공개 계약이 아니다):
 
