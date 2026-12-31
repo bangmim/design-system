@@ -37,3 +37,6 @@ jobs:
 
       - name: Export gallery for Web
         run: npm run gallery:export
+
+      - name: Build web preview
+        run: npm run web-preview

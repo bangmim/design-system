@@ -1,6 +1,6 @@
 # Bangmim Design System
 
-여러 React Native 앱에서 함께 쓰는 디자인 토큰과 공통 컴포넌트 패키지입니다.
+여러 React Native 앱과 웹사이트에서 함께 쓰는 디자인 토큰과 공통 컴포넌트 패키지입니다.
 npm 에 공개 배포하고 있고, 출시 앱 「살뜰」의 설정 화면에 시범 적용했습니다.
 
 [![design-tokens](https://img.shields.io/npm/v/@bangmim/design-tokens?style=flat-square&label=design-tokens)](https://www.npmjs.com/package/@bangmim/design-tokens)
@@ -16,10 +16,11 @@ npm 에 공개 배포하고 있고, 출시 앱 「살뜰」의 설정 화면에 
 | --- | --- |
 | `@bangmim/design-tokens` | 색, 간격, 모서리, 글자 크기 같은 기본 값 |
 | `@bangmim/design-core` | Button, Input, Card, Text, EmptyState, Dialog, BottomSheet, Screen 과 앱 테마 적용 |
+| `@bangmim/design-web` | 웹사이트용 Button, Input, Card, Table, Nav. 토큰을 CSS 변수(`--ds-*`)와 CSS 클래스로 제공 |
 
 - 공통 패키지에는 비즈니스 로직, 저장소, 분석, 광고, 결제 코드를 넣지 않습니다.
 - 브랜드 색, 다크 모드, 큰 글씨 모드처럼 앱마다 다른 부분은 각 앱의 테마로 바꿉니다.
-- 컴포넌트는 Expo 로 만든 `component-gallery` 앱에서 확인합니다.
+- 앱 컴포넌트는 Expo 로 만든 `component-gallery` 앱에서, 웹 부품은 `npm run web-preview` 로 만드는 미리보기 화면(`apps/web-preview/dist/index.html`)에서 확인합니다.
 
 ## 설치와 사용
 
@@ -36,7 +37,7 @@ import { Button, Card, Text } from '@bangmim/design-core';
 </Card>
 ```
 
-두 패키지는 항상 같은 버전으로 배포합니다. 앱 테마 적용 방법과 공개 API 전체는 [개발 문서](docs/development.md)에 있습니다.
+세 패키지는 항상 같은 버전으로 배포합니다. 앱 테마 적용 방법과 공개 API 전체는 [개발 문서](docs/development.md)에, 웹 부품 사용법은 [웹 부품 문서](docs/web.md)에 있습니다.
 
 ## 해결한 문제
 
