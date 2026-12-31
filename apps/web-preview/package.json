@@ -1,0 +1,14 @@
+{
+  "name": "@bangmim/web-preview",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "@bangmim/design-web": "0.4.1",
+    "react": "19.2.3",
+    "react-dom": "19.2.3"
+  }
+}

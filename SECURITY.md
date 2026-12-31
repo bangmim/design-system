@@ -8,6 +8,7 @@
 |---|---|
 | `@bangmim/design-tokens` | 최신 `0.x` |
 | `@bangmim/design-core` | 최신 `0.x` |
+| `@bangmim/design-web` | 최신 `0.x` (npm 공개 뒤) |
 
 ## 취약점 신고
 

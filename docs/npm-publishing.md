@@ -4,7 +4,8 @@
 
 - `@bangmim/design-tokens`
 - `@bangmim/design-core`
-- 두 패키지는 항상 같은 버전으로 배포한다. `design-core`는 정확히 같은 버전의 `design-tokens`를 dependency로 사용한다.
+- `@bangmim/design-web`
+- 세 패키지는 항상 같은 버전으로 배포한다. `design-core`·`design-web`은 정확히 같은 버전의 `design-tokens`를 dependency로 사용한다.
 - registry: `https://registry.npmjs.org/` (public)
 
 ## 설치
@@ -19,10 +20,11 @@ npm install @bangmim/design-tokens@0.4.1 @bangmim/design-core@0.4.1
 
 `v<major>.<minor>.<patch>` tag가 push되면 `.github/workflows/publish-packages.yml`이 실행된다.
 
-1. tokens·core 버전이 같은지, tag가 `v<버전>`과 같은지 확인
+1. tokens·core·web 버전이 같은지, tag가 `v<버전>`과 같은지 확인
 2. `npm run verify` (build → typecheck → test → pack → consumer 설치 검사)
 3. tokens publish
 4. core publish
+5. web publish
 
 npm 인증은 GitHub Actions OIDC(trusted publishing)로 하며 저장소에 npm token을 두지 않는다. workflow에는 `id-token: write` 권한과 npm CLI 11.5.1 이상이 필요하다.
 
@@ -38,6 +40,12 @@ npm ci
 npm run verify
 npm publish --workspace @bangmim/design-tokens --access public
 npm publish --workspace @bangmim/design-core --access public
+```
+
+`@bangmim/design-web`처럼 나중에 추가한 패키지도 npm에 처음 올릴 때는 같은 방법으로 관리자가 로컬에서 한 번 직접 배포하고, 그 뒤 아래 설정으로 trusted publisher를 등록한다. 등록 전에 tag로 자동 배포하면 web 단계에서 실패한다.
+
+```bash
+npm publish --workspace @bangmim/design-web --access public
 ```
 
 ## 첫 배포 후 설정 (npmjs.com, 패키지마다)

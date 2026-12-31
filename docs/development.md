@@ -8,7 +8,7 @@ README 에서 옮겨 온 개발자용 안내입니다.
 npm install @bangmim/design-tokens@0.4.1 @bangmim/design-core@0.4.1
 ```
 
-- 두 패키지는 항상 같은 버전으로 배포합니다. `design-core`는 정확히 같은 버전의 `design-tokens`를 dependency로 사용합니다.
+- 세 패키지(tokens·core·web)는 항상 같은 버전으로 배포합니다. `design-core`·`design-web`은 정확히 같은 버전의 `design-tokens`를 dependency로 사용합니다. 웹 부품은 [웹 부품 문서](web.md)를 봅니다.
 - 앱에서는 정확한 버전과 lockfile을 사용합니다.
 - `react`와 `react-native`는 앱이 설치한 것을 사용합니다(`peerDependencies`).
 
@@ -160,7 +160,7 @@ import { colors, radii, spacing, typography, tokens } from '@bangmim/design-toke
 
 **문제** 저장소 안에서는 workspace 링크로 동작해도, 실제로 내려받은 패키지는 `exports`·타입 선언·의존 버전이 어긋날 수 있습니다.
 
-**해결** `npm pack`으로 만든 두 tarball을 임시 소비자 디렉터리에 설치한 뒤 두 패키지 manifest의 이름·버전, `design-tokens`의 ESM `import`·CJS `require`, `design-core`의 CJS 경로 해석과 `dist/index.d.ts` 존재를 확인합니다. `npm run verify`가 build → typecheck → test → pack → 소비자 설치 검증을 한 번에 실행합니다.
+**해결** `npm pack`으로 만든 세 tarball을 임시 소비자 디렉터리에 설치한 뒤 세 패키지 manifest의 이름·버전, `design-tokens`의 ESM `import`·CJS `require`, `design-core`·`design-web`의 경로 해석과 `dist/index.d.ts` 존재, `design-web`의 `styles.css`가 토큰 값을 담았는지 확인합니다. `npm run verify`가 build → typecheck → test → pack → 소비자 설치 검증을 한 번에 실행합니다.
 
 근거: [`scripts/verify-package-consumer.mjs`](../scripts/verify-package-consumer.mjs) · [`package.json`](../package.json)
 

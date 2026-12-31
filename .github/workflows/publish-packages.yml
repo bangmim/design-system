@@ -37,8 +37,9 @@ jobs:
         run: |
           tokens_version="$(node -p "require('./packages/tokens/package.json').version")"
           core_version="$(node -p "require('./packages/core/package.json').version")"
-          if [ "$tokens_version" != "$core_version" ]; then
-            echo "tokens ($tokens_version) and core ($core_version) versions differ"
+          web_version="$(node -p "require('./packages/web/package.json').version")"
+          if [ "$tokens_version" != "$core_version" ] || [ "$tokens_version" != "$web_version" ]; then
+            echo "tokens ($tokens_version), core ($core_version) and web ($web_version) versions differ"
             exit 1
           fi
           if [ "$GITHUB_REF_TYPE" = "tag" ] && [ "$GITHUB_REF_NAME" != "v$core_version" ]; then
@@ -54,3 +55,6 @@ jobs:
 
       - name: Publish core
         run: npm publish --workspace @bangmim/design-core --access public
+
+      - name: Publish web
+        run: npm publish --workspace @bangmim/design-web --access public

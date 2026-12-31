@@ -18,8 +18,10 @@ const entries = manifest
     return { digest: match.groups.digest, file: match.groups.file };
   });
 
-if (entries.length !== 2) {
-  throw new Error(`Expected exactly 2 release artifacts, found ${entries.length}`);
+// One tarball per published package: design-tokens, design-core, design-web.
+const expectedArtifacts = 3;
+if (entries.length !== expectedArtifacts) {
+  throw new Error(`Expected exactly ${expectedArtifacts} release artifacts, found ${entries.length}`);
 }
 
 for (const entry of entries) {

@@ -9,13 +9,14 @@
   "scripts": {
     "gallery": "npm --workspace apps/component-gallery run start",
     "gallery:export": "npm --workspace apps/component-gallery run export:web",
-    "build:packages": "npm run build --workspace @bangmim/design-tokens && npm run build --workspace @bangmim/design-core",
+    "build:packages": "npm run build --workspace @bangmim/design-tokens && npm run build --workspace @bangmim/design-core && npm run build --workspace @bangmim/design-web",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "vitest run",
     "verify": "npm run build:packages && npm run typecheck && npm run test && npm run pack:packages && npm run verify:consumer",
     "verify:consumer": "node scripts/verify-package-consumer.mjs",
     "verify:release": "node scripts/verify-release-artifact.mjs",
-    "pack:packages": "npm run build:packages && npm pack --workspace @bangmim/design-tokens && npm pack --workspace @bangmim/design-core"
+    "pack:packages": "npm run build:packages && npm pack --workspace @bangmim/design-tokens && npm pack --workspace @bangmim/design-core && npm pack --workspace @bangmim/design-web",
+    "web-preview": "npm --workspace apps/web-preview run build"
   },
   "devDependencies": {
     "@types/react": "~19.2.4",
