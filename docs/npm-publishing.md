@@ -11,7 +11,7 @@
 ## 설치
 
 ```bash
-npm install @bangmim/design-tokens@0.4.1 @bangmim/design-core@0.4.1
+npm install @bangmim/design-tokens@0.5.0 @bangmim/design-core@0.5.0
 ```
 
 앱에서는 정확한 버전과 lockfile을 사용한다.
@@ -25,6 +25,8 @@ npm install @bangmim/design-tokens@0.4.1 @bangmim/design-core@0.4.1
 3. tokens publish
 4. core publish
 5. web publish
+
+3~5단계는 npm에 같은 버전이 이미 있으면 건너뛴다.
 
 npm 인증은 GitHub Actions OIDC(trusted publishing)로 하며 저장소에 npm token을 두지 않는다. workflow에는 `id-token: write` 권한과 npm CLI 11.5.1 이상이 필요하다.
 
@@ -42,7 +44,7 @@ npm publish --workspace @bangmim/design-tokens --access public
 npm publish --workspace @bangmim/design-core --access public
 ```
 
-`@bangmim/design-web`처럼 나중에 추가한 패키지도 npm에 처음 올릴 때는 같은 방법으로 관리자가 로컬에서 한 번 직접 배포하고, 그 뒤 아래 설정으로 trusted publisher를 등록한다. 등록 전에 tag로 자동 배포하면 web 단계에서 실패한다.
+`@bangmim/design-web`처럼 나중에 추가한 패키지도 npm에 처음 올릴 때는 관리자가 로컬에서 그 패키지만 한 번 직접 배포하고, 아래 설정으로 trusted publisher를 등록한 뒤 tag를 push한다. 자동 배포는 npm에 이미 있는 버전을 건너뛰므로, 손으로 올린 web은 건너뛰고 tokens·core만 발행한다.
 
 ```bash
 npm publish --workspace @bangmim/design-web --access public

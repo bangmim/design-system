@@ -6,7 +6,7 @@ Next.js 같은 React 웹사이트에서 쓰는 부품입니다. React Native 변
 ## 설치
 
 ```bash
-npm install @bangmim/design-tokens@0.4.1 @bangmim/design-web@0.4.1
+npm install @bangmim/design-tokens@0.5.0 @bangmim/design-web@0.5.0
 ```
 
 ```tsx

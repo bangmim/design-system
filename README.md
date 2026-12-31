@@ -25,7 +25,7 @@ npm 에 공개 배포하고 있고, 출시 앱 「살뜰」의 설정 화면에 
 ## 설치와 사용
 
 ```bash
-npm install @bangmim/design-tokens@0.4.1 @bangmim/design-core@0.4.1
+npm install @bangmim/design-tokens@0.5.0 @bangmim/design-core@0.5.0
 ```
 
 ```tsx

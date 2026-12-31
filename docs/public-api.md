@@ -200,7 +200,7 @@ import { DesignThemeProvider } from '@bangmim/design-core';
 
 현재 상태:
 
-- `0.4.1`에서는 tokens와 core의 버전이 같고, `design-core`는 정확히 같은 버전(`0.4.1`)의 `design-tokens`를 dependency로 사용한다. `design-web`은 아직 npm에 없으며 같은 버전 규칙을 따른다.
+- `0.5.0`에서는 tokens·core·web의 버전이 같고, `design-core`·`design-web`은 정확히 같은 버전(`0.5.0`)의 `design-tokens`를 dependency로 사용한다. `0.5.0`은 `design-web`을 처음 더한 버전이며 tokens·core의 동작은 `0.4.1`과 같다.
 
 미확정 정책 후보 (확정되기 전까지 공개 계약이 아니다):
 
